@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Glass Aurora — Glassmorphism Builder</title>
+<meta name="description" content="Standalone glassmorphism builder. Tweak, preview, copy CSS or Tailwind." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#0b0f1a;color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:'Syne',sans-serif;margin:0}
+  a{color:#a78bfa}
+  .app{display:grid;grid-template-columns:360px 1fr;min-height:100vh}
+  @media (max-width:900px){.app{grid-template-columns:1fr}}
+  .sidebar{background:#0d1322;border-right:1px solid rgba(255,255,255,.08);padding:20px;overflow-y:auto;max-height:100vh}
+  @media (max-width:900px){.sidebar{max-height:none;border-right:none;border-bottom:1px solid rgba(255,255,255,.08)}}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .brand-dot{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#4ade80,#a78bfa)}
+  .brand h1{font-size:20px;letter-spacing:.5px}
+  .section{margin-bottom:20px}
+  .section h3{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#94a3b8;margin-bottom:10px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700}
+  .row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:13px;color:#cbd5e1}
+  .row b{color:#fff;font-family:'JetBrains Mono',monospace;font-size:12px}
+  input[type=range]{width:100%;accent-color:#a78bfa;margin-bottom:10px}
+  input[type=color]{width:42px;height:32px;border:none;border-radius:8px;background:transparent;cursor:pointer}
+  input[type=text]{flex:1;background:#0b1020;border:1px solid rgba(255,255,255,.1);color:#fff;padding:8px 10px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .swatch{aspect-ratio:1;border-radius:10px;border:2px solid transparent;cursor:pointer;transition:.2s}
+  .swatch.active{border-color:#fff}
+  .preset-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  button.preset,button.action{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff;padding:10px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;transition:.2s}
+  button.preset:hover,button.action:hover{background:rgba(255,255,255,.1)}
+  button.primary{background:linear-gradient(135deg,#4ade80,#a78bfa);border:none;color:#0b0f1a;font-weight:700}
+  .preview{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:40px;min-height:400px}
+  .preview-bg{position:absolute;inset:0;z-index:0}
+  .glass{position:relative;z-index:1;padding:32px;color:#fff;max-width:380px;width:100%}
+  .glass h2{font-size:24px;margin-bottom:8px}
+  .glass p{color:rgba(255,255,255,.8);font-size:14px;line-height:1.5}
+  .glass .badge{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.15);font-size:11px;margin-bottom:12px;text-transform:uppercase;letter-spacing:1px}
+  .code-wrap{padding:20px;background:#0b1020;border-top:1px solid rgba(255,255,255,.08)}
+  .tabs{display:flex;gap:8px;margin-bottom:10px}
+  .tab{background:transparent;color:#94a3b8;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600}
+  .tab.active{background:rgba(255,255,255,.1);color:#fff}
+  pre{background:#000;border:1px solid rgba(255,255,255,.08);padding:16px;border-radius:10px;overflow:auto;font-family:'JetBrains Mono',monospace;font-size:12px;color:#a5f3fc;max-height:280px;margin:0}
+  .code-actions{display:flex;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-dot"></div><h1>Glass Aurora</h1></div>
+
+    <div class="section">
+      <h3>Presets</h3>
+      <div class="preset-row">
+        <button class="preset" data-preset="frost">Frost</button>
+        <button class="preset" data-preset="crystal">Crystal</button>
+        <button class="preset" data-preset="smoke">Smoke</button>
+        <button class="preset" data-preset="neon">Neon</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Glass</h3>
+      <div class="row"><span>Blur</span><b><span id="vBlur">20</span>px</b></div>
+      <input type="range" id="blur" min="0" max="60" value="20">
+      <div class="row"><span>Background</span><b><span id="vBg">15</span>%</b></div>
+      <input type="range" id="bg" min="0" max="80" value="15">
+      <div class="row"><span>Saturation</span><b><span id="vSat">180</span>%</b></div>
+      <input type="range" id="sat" min="100" max="250" value="180">
+    </div>
+
+    <div class="section">
+      <h3>Border &amp; Shape</h3>
+      <div class="row"><span>Border opacity</span><b><span id="vBo">25</span>%</b></div>
+      <input type="range" id="bo" min="0" max="100" value="25">
+      <div class="row"><span>Border width</span><b><span id="vBw">1</span>px</b></div>
+      <input type="range" id="bw" min="0" max="4" value="1">
+      <div class="row"><span>Radius</span><b><span id="vR">24</span>px</b></div>
+      <input type="range" id="r" min="0" max="48" value="24">
+      <div class="row"><span>Shadow</span><b><span id="vSh">40</span></b></div>
+      <input type="range" id="sh" min="0" max="100" value="40">
+    </div>
+
+    <div class="section">
+      <h3>Tint</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="color" id="tint" value="#ffffff">
+        <input type="text" id="tintTxt" value="#ffffff">
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Backdrop</h3>
+      <div class="grid" id="bgs"></div>
+    </div>
+
+    <div class="section">
+      <div style="display:grid;gap:8px">
+        <button class="action" id="rand">🎲 Randomize</button>
+        <button class="action primary" id="dl">⬇ Download this file</button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="preview" id="preview">
+      <div class="preview-bg" id="bgEl"></div>
+      <div class="glass" id="glass">
+        <span class="badge">✨ Aurora</span>
+        <h2>Glass Card</h2>
+        <p>Live preview of your frosted glass. Tweak sliders on the left and copy the code below.</p>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="tabs">
+        <button class="tab active" data-tab="css">CSS</button>
+        <button class="tab" data-tab="tw">Tailwind</button>
+      </div>
+      <pre id="code"></pre>
+      <div class="code-actions">
+        <button class="action" id="copy">📋 Copy</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const BG = [
+  {name:'Aurora', css:'radial-gradient(at 22% 28%,#4ade80 0%,transparent 55%),radial-gradient(at 78% 72%,#a78bfa 0%,transparent 55%),#16213e'},
+  {name:'Sunset', css:'linear-gradient(135deg,#ff6e7f,#bfe9ff)'},
+  {name:'Ocean',  css:'linear-gradient(135deg,#2E3192,#1BFFFF)'},
+  {name:'Mint',   css:'linear-gradient(135deg,#a8ff78,#78ffd6)'},
+  {name:'Lava',   css:'linear-gradient(135deg,#ff512f,#dd2476)'},
+  {name:'Mono',   css:'linear-gradient(135deg,#232526,#414345)'},
+];
+const PRESETS = {
+  frost:   {blur:20,bg:15,sat:180,bo:25,bw:1,r:24,sh:40,tint:'#ffffff'},
+  crystal: {blur:32,bg:8, sat:200,bo:40,bw:1,r:28,sh:60,tint:'#ddeaff'},
+  smoke:   {blur:14,bg:35,sat:120,bo:15,bw:1,r:20,sh:30,tint:'#1a1a1a'},
+  neon:    {blur:24,bg:10,sat:220,bo:60,bw:2,r:20,sh:80,tint:'#a78bfa'},
+};
+const $ = id => document.getElementById(id);
+const state = {bgIdx:0, tab:'css'};
+const ids = ['blur','bg','sat','bo','bw','r','sh'];
+
+function hexToRgb(h){h=h.replace('#','');const n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255]}
+
+function render(){
+  const blur=+$('blur').value, bg=+$('bg').value, sat=+$('sat').value;
+  const bo=+$('bo').value, bw=+$('bw').value, r=+$('r').value, sh=+$('sh').value;
+  const tint=$('tint').value;
+  ['Blur','Bg','Sat','Bo','Bw','R','Sh'].forEach((k,i)=>$('v'+k).textContent=[blur,bg,sat,bo,bw,r,sh][i]);
+  const [tr,tg,tb]=hexToRgb(tint);
+  const g=$('glass');
+  g.style.background=`rgba(${tr},${tg},${tb},${bg/100})`;
+  g.style.backdropFilter=`blur(${blur}px) saturate(${sat}%)`;
+  g.style.webkitBackdropFilter=`blur(${blur}px) saturate(${sat}%)`;
+  g.style.border=`${bw}px solid rgba(255,255,255,${bo/100})`;
+  g.style.borderRadius=r+'px';
+  g.style.boxShadow=`0 ${sh/4}px ${sh}px rgba(0,0,0,${sh/200}), inset 0 1px 0 rgba(255,255,255,.15)`;
+  $('bgEl').style.background=BG[state.bgIdx].css;
+
+  const css =
+`background: rgba(${tr}, ${tg}, ${tb}, ${(bg/100).toFixed(2)});
+backdrop-filter: blur(${blur}px) saturate(${sat}%);
+-webkit-backdrop-filter: blur(${blur}px) saturate(${sat}%);
+border: ${bw}px solid rgba(255, 255, 255, ${(bo/100).toFixed(2)});
+border-radius: ${r}px;
+box-shadow: 0 ${sh/4}px ${sh}px rgba(0,0,0,${(sh/200).toFixed(2)}), inset 0 1px 0 rgba(255,255,255,0.15);`;
+  const tw = `class="backdrop-blur-[${blur}px] backdrop-saturate-[${sat}%] bg-[rgba(${tr},${tg},${tb},${(bg/100).toFixed(2)})] border-[${bw}px] border-white/[${(bo/100).toFixed(2)}] rounded-[${r}px] shadow-2xl"`;
+  $('code').textContent = state.tab==='css' ? `.glass-card {\n  ${css.split('\n').join('\n  ')}\n}` : tw;
+}
+
+function buildBgs(){
+  const wrap=$('bgs');wrap.innerHTML='';
+  BG.forEach((b,i)=>{
+    const d=document.createElement('div');
+    d.className='swatch'+(i===state.bgIdx?' active':'');
+    d.style.background=b.css;d.title=b.name;
+    d.onclick=()=>{state.bgIdx=i;buildBgs();render()};
+    wrap.appendChild(d);
+  });
+}
+
+ids.forEach(id=>$(id).addEventListener('input',render));
+$('tint').addEventListener('input',e=>{$('tintTxt').value=e.target.value;render()});
+$('tintTxt').addEventListener('input',e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value)){$('tint').value=e.target.value;render()}});
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{
+  const p=PRESETS[b.dataset.preset];
+  ids.forEach(id=>$(id).value=p[id]);
+  $('tint').value=p.tint;$('tintTxt').value=p.tint;render();
+});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');state.tab=t.dataset.tab;render();
+});
+$('rand').onclick=()=>{
+  $('blur').value=Math.random()*50|0;
+  $('bg').value=Math.random()*60|0;
+  $('sat').value=120+Math.random()*120|0;
+  $('bo').value=Math.random()*80|0;
+  $('bw').value=Math.random()*3|0;
+  $('r').value=Math.random()*40|0;
+  $('sh').value=Math.random()*80|0;
+  state.bgIdx=Math.random()*BG.length|0;
+  const c='#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
+  $('tint').value=c;$('tintTxt').value=c;
+  buildBgs();render();
+};
+$('copy').onclick=async()=>{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='✓ Copied';setTimeout(()=>$('copy').textContent='📋 Copy',1200)};
+$('dl').onclick=()=>{
+  const html=document.documentElement.outerHTML;
+  const blob=new Blob(['<!doctype html>\n'+html],{type:'text/html'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='glass-aurora.html';a.click();
+};
+buildBgs();render();
+</script>
+</body>
+</html>
